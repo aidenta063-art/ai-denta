@@ -220,7 +220,6 @@
       "forgotPassword": "Forgot your password?",
       "noAccount": "Don't have an account?",
       "registerLink": "Create one",
-      "freePdfContext": "Log in to get the free guide",
       "bookingConfirmContext": "Log in to confirm your booking"
     },
     "register": {
@@ -554,7 +553,25 @@
     "subtitle": "A quick, practical read — no cost, no catch.",
     "downloadCta": "Download PDF",
     "guideLabel": "Guide {index}",
-    "loginNotice": "You'll need to log in before downloading.",
-    "comingSoon": "Our free guide is being prepared — check back soon."
+    "formNotice": "Enter your details below and we'll get your files ready.",
+    "comingSoon": "Our free guide is being prepared — check back soon.",
+    "fields": {
+      "name": { "label": "Full Name", "placeholder": "Enter your full name" },
+      "phone": {
+        "label": "Phone Number",
+        "placeholder": "Enter your phone number"
+      },
+      "email": { "label": "Email", "placeholder": "Enter your email" }
+    },
+    "submit": "Get My Free Guide",
+    "errors": {
+      "invalidInput": "Please check your input and try again.",
+      "rateLimited": "Too many attempts. Please wait a bit and try again."
+    },
+    "access": {
+      "preparing": "Preparing your files...",
+      "preparingDescription": "This will only take a moment.",
+      "guideLabel": "Guide"
+    }
   }
 }

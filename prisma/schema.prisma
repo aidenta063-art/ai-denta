@@ -549,3 +549,19 @@ model TeamMember {
 
   @@index([isActive])
 }
+
+/// One row per visitor who filled the free-guide (PDF) contact form —
+/// deliberately separate from User/Booking/EbookOrder so admins can see
+/// exactly who came in through this specific page. No account is
+/// created; access to the files is granted by holding this id (set as a
+/// cookie after submitting), not by being logged in.
+model FreePdfLead {
+  id    String @id @default(cuid())
+  name  String
+  email String
+  phone String
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

@@ -84,6 +84,12 @@ const SECTIONS = [
     description: "The downloadable PDF linked from the site menu.",
   },
   {
+    href: "/dashboard/content/free-pdf-access",
+    title: "Free Guide Access Screen",
+    description:
+      "The \"Preparing your files...\" wait time and optional video shown after someone fills in the Free Guide form.",
+  },
+  {
     href: "/dashboard/content/intake-form/free",
     title: "Free Booking Form Questions",
     description:

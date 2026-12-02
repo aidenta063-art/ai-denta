@@ -29,6 +29,14 @@ export const homeCtaFormSchema = z.object({
   isActive: z.boolean().default(true),
 });
 
+export const freePdfAccessContentSchema = z.object({
+  revealSeconds: z.number().int().min(0).max(300),
+});
+
+export const freePdfAccessFormSchema = z.object({
+  revealSeconds: z.coerce.number().int().min(0).max(300),
+});
+
 const whyUsItemSchema = z.object({
   title: z.string().trim().min(1).max(100),
   description: z.string().trim().min(1).max(300),
@@ -219,6 +227,7 @@ export type HeroFormInput = z.infer<typeof heroFormSchema>;
 export type HomeCtaFormInput = z.infer<typeof homeCtaFormSchema>;
 export type WhyUsFormInput = z.infer<typeof whyUsFormSchema>;
 export type TeamSectionFormInput = z.infer<typeof teamSectionFormSchema>;
+export type FreePdfAccessFormInput = z.infer<typeof freePdfAccessFormSchema>;
 export type DoctorTestimonialsFormInput = z.infer<
   typeof doctorTestimonialsFormSchema
 >;

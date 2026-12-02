@@ -42,8 +42,11 @@ export default async function FreePdfContentPage({
           <h2 className="text-sm font-medium text-foreground">PDF files</h2>
           <p className="text-sm text-muted-foreground">
             The free downloadable guides, reachable from the site menu at
-            &quot;Free Guide&quot;. Visitors must log in before downloading
-            any of them. Up to {MAX_FREE_PDFS} files.
+            &quot;Free Guide&quot;. Visitors fill in a short contact form
+            (no account needed) before downloading any of them — see
+            &quot;Free Guide Leads&quot; for who&apos;s filled it in, and
+            &quot;Free Guide Access Screen&quot; for the wait screen shown
+            right after. Up to {MAX_FREE_PDFS} files.
           </p>
         </div>
         <PdfUploader

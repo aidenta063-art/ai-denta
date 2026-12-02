@@ -10,10 +10,11 @@ const intlMiddleware = createMiddleware(routing);
 // /booking/free, and /booking/paid (intro/slot-picker/intake form) are
 // intentionally public — the qualification form can be filled out
 // anonymously, and login is only required to actually submit it (gated
-// in the form's own submit handler + the server action). /free-pdf is
-// also public so visitors can see what's on offer — only the actual
-// file download (/free-pdf/download/...) requires login.
-const PROTECTED_PREFIXES = ["/ebook/order", "/free-pdf/download"];
+// in the form's own submit handler + the server action). /free-pdf and
+// its download/access sub-paths are fully public and gated by a simple
+// name/phone/email contact form instead of a full account — no login
+// involved at all, so they're deliberately left off this list.
+const PROTECTED_PREFIXES = ["/ebook/order"];
 
 function isProtectedPath(pathWithoutLocale: string): boolean {
   return PROTECTED_PREFIXES.some(

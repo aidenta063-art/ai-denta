@@ -31,9 +31,8 @@ export default async function LoginPage({
   const googleEnabled = Boolean(
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
   );
-  const contextDescription = next?.includes("/free-pdf")
-    ? t("freePdfContext")
-    : next?.includes("/booking/free") || next?.includes("/booking/paid")
+  const contextDescription =
+    next?.includes("/booking/free") || next?.includes("/booking/paid")
       ? t("bookingConfirmContext")
       : undefined;
 

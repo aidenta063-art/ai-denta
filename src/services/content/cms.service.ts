@@ -13,6 +13,7 @@ import type {
   WhyUsFormInput,
   TeamSectionFormInput,
   DoctorTestimonialsFormInput,
+  FreePdfAccessFormInput,
 } from "@/lib/validation/cms.schema";
 
 const HERO_SLUG = "home-hero";
@@ -22,6 +23,8 @@ const HOME_CTA_SLUG = "home-cta";
 const DOCTOR_TESTIMONIAL_VIDEO_SLUG = "doctor-testimonial-video";
 const WHY_US_SLUG = "why-us";
 const TEAM_SECTION_SLUG = "our-team";
+const FREE_PDF_ACCESS_SLUG = "free-pdf-access";
+export const DEFAULT_FREE_PDF_REVEAL_SECONDS = 30;
 
 // This CMS content changes rarely (admin-edited) but is read on every
 // marketing page load. unstable_cache keeps it out of Postgres across
@@ -44,6 +47,7 @@ export const CMS_TAGS = {
   doctorTestimonialVideo: "cms:doctor-testimonial-video",
   whyUs: "cms:why-us",
   teamSection: "cms:team-section",
+  freePdfAccess: "cms:free-pdf-access",
 } as const;
 
 export const getHeroContent = nextCache(
@@ -727,6 +731,84 @@ export async function saveDoctorTestimonialsContent(
       type: CmsSectionType.CUSTOM,
       contentEn,
       contentAr,
+      updatedById,
+    },
+  });
+}
+
+/** The "preparing your files" screen shown right after someone submits
+ * the free-guide contact form — an optional video plus a countdown
+ * before the real download links appear. Both the video and the
+ * duration live on this one "free-pdf-access" CmsSection row. */
+export const getFreePdfAccessVideo = nextCache(
+  async () => {
+    const section = await prisma.cmsSection.findUnique({
+      where: { slug: FREE_PDF_ACCESS_SLUG },
+      include: {
+        media: { include: { media: true }, orderBy: { sortOrder: "asc" }, take: 1 },
+      },
+    });
+    return section?.media[0]?.media ?? null;
+  },
+  ["cms-free-pdf-access-video"],
+  { tags: [CMS_TAGS.freePdfAccess], revalidate: CACHE_SECONDS },
+);
+
+async function ensureFreePdfAccessSection(updatedById: string) {
+  return prisma.cmsSection.upsert({
+    where: { slug: FREE_PDF_ACCESS_SLUG },
+    update: {},
+    create: {
+      slug: FREE_PDF_ACCESS_SLUG,
+      type: CmsSectionType.CUSTOM,
+      contentEn: { revealSeconds: DEFAULT_FREE_PDF_REVEAL_SECONDS },
+      contentAr: { revealSeconds: DEFAULT_FREE_PDF_REVEAL_SECONDS },
+      updatedById,
+    },
+  });
+}
+
+export async function setFreePdfAccessVideo(mediaId: string, updatedById: string) {
+  const section = await ensureFreePdfAccessSection(updatedById);
+  await prisma.cmsSectionMedia.deleteMany({ where: { cmsSectionId: section.id } });
+  await prisma.cmsSectionMedia.create({
+    data: { cmsSectionId: section.id, mediaId, sortOrder: 0 },
+  });
+}
+
+export async function clearFreePdfAccessVideo() {
+  const section = await prisma.cmsSection.findUnique({
+    where: { slug: FREE_PDF_ACCESS_SLUG },
+  });
+  if (!section) return;
+  await prisma.cmsSectionMedia.deleteMany({ where: { cmsSectionId: section.id } });
+}
+
+export const getFreePdfAccessDuration = nextCache(
+  async () => {
+    const section = await prisma.cmsSection.findUnique({
+      where: { slug: FREE_PDF_ACCESS_SLUG },
+    });
+    const content = section?.contentEn as { revealSeconds?: number } | undefined;
+    return content?.revealSeconds ?? DEFAULT_FREE_PDF_REVEAL_SECONDS;
+  },
+  ["cms-free-pdf-access-duration"],
+  { tags: [CMS_TAGS.freePdfAccess], revalidate: CACHE_SECONDS },
+);
+
+export async function saveFreePdfAccessDuration(
+  input: FreePdfAccessFormInput,
+  updatedById: string,
+) {
+  const content = { revealSeconds: input.revealSeconds };
+  await prisma.cmsSection.upsert({
+    where: { slug: FREE_PDF_ACCESS_SLUG },
+    update: { contentEn: content, contentAr: content, updatedById },
+    create: {
+      slug: FREE_PDF_ACCESS_SLUG,
+      type: CmsSectionType.CUSTOM,
+      contentEn: content,
+      contentAr: content,
       updatedById,
     },
   });
