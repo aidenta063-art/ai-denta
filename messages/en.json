@@ -571,7 +571,8 @@
     "access": {
       "preparing": "Preparing your files...",
       "preparingDescription": "This will only take a moment.",
-      "guideLabel": "Guide"
+      "guideLabel": "Guide",
+      "bookPaidCta": "Book a Paid Consultation"
     }
   }
 }

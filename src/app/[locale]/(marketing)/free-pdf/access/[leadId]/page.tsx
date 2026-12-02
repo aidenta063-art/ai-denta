@@ -44,6 +44,7 @@ export default async function FreePdfAccessPage({
             preparingDescription: t("access.preparingDescription"),
             downloadCta: t("downloadCta"),
             guideLabel: t("access.guideLabel"),
+            bookPaidCta: t("access.bookPaidCta"),
           }}
         />
       </BrandedCard>

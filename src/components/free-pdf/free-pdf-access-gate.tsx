@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, FileText, Loader2 } from "lucide-react";
+import { CalendarCheck, Download, FileText, Loader2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { AutoplaySoundVideo } from "@/components/marketing/autoplay-sound-video";
@@ -29,6 +29,7 @@ export function FreePdfAccessGate({
     preparingDescription: string;
     downloadCta: string;
     guideLabel: string;
+    bookPaidCta: string;
   };
 }) {
   const [secondsLeft, setSecondsLeft] = useState(durationSeconds);
@@ -51,7 +52,19 @@ export function FreePdfAccessGate({
 
   return (
     <div className="flex w-full flex-col items-center gap-6 py-6 text-center">
-      {videoUrl && <AutoplaySoundVideo videoUrl={videoUrl} className="w-full" />}
+      {videoUrl && (
+        <div className="flex w-full flex-col items-center gap-4">
+          <AutoplaySoundVideo videoUrl={videoUrl} className="w-full" />
+          <Link
+            href="/booking/paid"
+            locale={locale}
+            className="flex h-11 w-fit items-center justify-center gap-2 rounded-xl bg-[#7E00C9] px-5 text-sm font-medium text-white transition-colors hover:bg-[#7E00C9]/90"
+          >
+            <CalendarCheck className="size-4" />
+            {labels.bookPaidCta}
+          </Link>
+        </div>
+      )}
 
       {!revealed ? (
         <>
