@@ -5,11 +5,15 @@ import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import {
   createFreePdfLead,
+  findOrCreateUserForFreePdfLead,
+  createAutoLoginToken,
   FREE_PDF_LEAD_COOKIE,
   FREE_PDF_LEAD_COOKIE_MAX_AGE,
 } from "@/services/free-pdf/free-pdf-lead.service";
 import { freePdfLeadSchema } from "@/lib/validation/free-pdf-lead.schema";
 import { checkActionRateLimit } from "@/lib/rate-limit";
+import { signIn } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 
 export type FreePdfLeadState = {
   error?: "invalidInput" | "rateLimited";
@@ -38,7 +42,28 @@ export async function createFreePdfLeadAction(
     return { error: "invalidInput" };
   }
 
-  const lead = await createFreePdfLead(parsed.data);
+  const { user, created } = await findOrCreateUserForFreePdfLead(parsed.data);
+  const lead = await createFreePdfLead({ ...parsed.data, userId: user.id });
+
+  // Only a brand-new account is safe to auto-login — see
+  // findOrCreateUserForFreePdfLead's doc comment. For an email that
+  // already had an account, this form never logs anyone in; the
+  // cookie below still unlocks the downloads for them either way.
+  if (created) {
+    try {
+      const token = await createAutoLoginToken(user.email);
+      await signIn("free-pdf-auto-login", {
+        email: user.email,
+        token,
+        redirect: false,
+      });
+    } catch (err) {
+      logger.error(
+        { err },
+        "Free-guide auto-login failed; continuing with cookie-only access",
+      );
+    }
+  }
 
   const cookieStore = await cookies();
   cookieStore.set(FREE_PDF_LEAD_COOKIE, lead.id, {

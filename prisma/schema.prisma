@@ -120,6 +120,7 @@ model User {
   reviewedReviews           Review[]             @relation("ReviewReviewedBy")
   updatedIntakeFormConfig   IntakeFormConfig[]   @relation("IntakeFormConfigUpdatedBy")
   updatedFaqChatConfig      FaqChatConfig[]      @relation("FaqChatConfigUpdatedBy")
+  freePdfLeads              FreePdfLead[]
 
   @@index([role])
 }
@@ -551,15 +552,19 @@ model TeamMember {
 }
 
 /// One row per visitor who filled the free-guide (PDF) contact form —
-/// deliberately separate from User/Booking/EbookOrder so admins can see
-/// exactly who came in through this specific page. No account is
-/// created; access to the files is granted by holding this id (set as a
-/// cookie after submitting), not by being logged in.
+/// deliberately separate from Booking/EbookOrder so admins can see
+/// exactly who came in through this specific page, even though
+/// submitting also finds-or-creates a real User (role CLIENT) and logs
+/// them into the site, since a visitor filling this in is, by design,
+/// treated the same as someone who signed up directly.
 model FreePdfLead {
   id    String @id @default(cuid())
   name  String
   email String
   phone String
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
 
   createdAt DateTime @default(now())
 
