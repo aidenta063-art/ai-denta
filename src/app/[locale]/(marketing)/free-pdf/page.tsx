@@ -81,6 +81,8 @@ export default async function FreePdfPage({
                     <Link
                       href={`/free-pdf/download/${pdf.id}`}
                       locale={locale}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#7E00C9] px-4 text-sm font-medium text-white transition-colors hover:bg-[#7E00C9]/90"
                     >
                       <Download className="size-4" />
