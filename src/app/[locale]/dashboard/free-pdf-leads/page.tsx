@@ -2,6 +2,8 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { listFreePdfLeads } from "@/services/free-pdf/free-pdf-lead.service";
+import { deleteFreePdfLeadAction } from "@/actions/dashboard/free-pdf-leads/delete-lead";
+import { Button } from "@/components/ui/button";
 import { APP_TIME_ZONE } from "@/lib/timezone";
 
 export default async function FreePdfLeadsPage({
@@ -13,6 +15,8 @@ export default async function FreePdfLeadsPage({
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const leads = await listFreePdfLeads();
+  const removeAction = deleteFreePdfLeadAction.bind(null, locale);
+  const exportHref = `/api/dashboard/free-pdf-leads/export`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -20,6 +24,13 @@ export default async function FreePdfLeadsPage({
         <h1 className="text-lg font-semibold text-foreground">
           Free Guide Leads
         </h1>
+        <Button
+          variant="outline"
+          size="sm"
+          render={<a href={exportHref} />}
+        >
+          Export CSV
+        </Button>
       </div>
       <p className="text-sm text-muted-foreground">
         Everyone who filled in the contact form on the Free Guide page to
@@ -35,12 +46,13 @@ export default async function FreePdfLeadsPage({
               <th className="px-4 py-2 text-start">Email</th>
               <th className="px-4 py-2 text-start">Phone</th>
               <th className="px-4 py-2 text-start">Date</th>
+              <th className="px-4 py-2" />
             </tr>
           </thead>
           <tbody>
             {leads.length === 0 && (
               <tr>
-                <td className="px-4 py-6 text-muted-foreground" colSpan={4}>
+                <td className="px-4 py-6 text-muted-foreground" colSpan={5}>
                   No one has filled in the Free Guide form yet.
                 </td>
               </tr>
@@ -65,6 +77,13 @@ export default async function FreePdfLeadsPage({
                     timeStyle: "short",
                     timeZone: APP_TIME_ZONE,
                   }).format(lead.createdAt)}
+                </td>
+                <td className="px-4 py-2 text-end">
+                  <form action={removeAction.bind(null, lead.id)}>
+                    <Button size="sm" variant="destructive" type="submit">
+                      Delete
+                    </Button>
+                  </form>
                 </td>
               </tr>
             ))}

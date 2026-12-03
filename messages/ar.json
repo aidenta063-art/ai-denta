@@ -568,8 +568,7 @@
     "access": {
       "preparing": "جاري تجهيز ملفاتك...",
       "preparingDescription": "هياخد لحظات بسيطة بس.",
-      "guideLabel": "الدليل",
-      "bookPaidCta": "احجز استشارة مدفوعة"
+      "guideLabel": "الدليل"
     }
   }
 }

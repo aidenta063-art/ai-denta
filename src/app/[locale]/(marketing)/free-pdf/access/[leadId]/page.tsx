@@ -9,8 +9,11 @@ import {
   getFreePdfs,
   getFreePdfAccessVideo,
   getFreePdfAccessDuration,
+  listConsultationTypes,
 } from "@/services/content/cms.service";
 import { getFreePdfLead } from "@/services/free-pdf/free-pdf-lead.service";
+import { localized } from "@/lib/i18n-content";
+import { ConsultationKind } from "@/generated/prisma/enums";
 
 export default async function FreePdfAccessPage({
   params,
@@ -25,11 +28,23 @@ export default async function FreePdfAccessPage({
   if (!lead) notFound();
 
   const t = await getTranslations("FreePdf");
-  const [pdfs, video, durationSeconds] = await Promise.all([
+  const [pdfs, video, durationSeconds, consultationTypes] = await Promise.all([
     getFreePdfs(),
     getFreePdfAccessVideo(),
     getFreePdfAccessDuration(),
+    listConsultationTypes(),
   ]);
+
+  // Same source the homepage's paid-consultation button uses, so this
+  // button always says exactly the same thing, even if an admin renames
+  // it later from Dashboard > Content > Pricing.
+  const paidType =
+    consultationTypes.find((c) => c.kind === ConsultationKind.PAID) ?? null;
+  const paidName = paidType
+    ? localized(locale, paidType.nameEn, paidType.nameAr)
+    : locale === "ar"
+      ? "استشارة مدفوعة"
+      : "Paid Consultation";
 
   return (
     <PurpleGlowSection className="flex items-center justify-center py-24 sm:py-28">
@@ -44,7 +59,7 @@ export default async function FreePdfAccessPage({
             preparingDescription: t("access.preparingDescription"),
             downloadCta: t("downloadCta"),
             guideLabel: t("access.guideLabel"),
-            bookPaidCta: t("access.bookPaidCta"),
+            bookPaidCta: paidName,
           }}
         />
       </BrandedCard>

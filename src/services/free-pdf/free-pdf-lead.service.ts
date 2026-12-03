@@ -74,3 +74,32 @@ export async function getFreePdfLead(id: string) {
 export async function listFreePdfLeads() {
   return prisma.freePdfLead.findMany({ orderBy: { createdAt: "desc" } });
 }
+
+export async function deleteFreePdfLead(id: string) {
+  await prisma.freePdfLead.delete({ where: { id } });
+}
+
+export async function freePdfLeadsToCsv() {
+  const leads = await listFreePdfLeads();
+
+  const header = ["name", "email", "phone", "createdAt"];
+  const rows = leads.map((lead) => [
+    lead.name,
+    lead.email,
+    lead.phone,
+    lead.createdAt.toISOString(),
+  ]);
+
+  const escape = (value: string) => {
+    // `name` is free text a visitor typed into a public form — a value
+    // like `=HYPERLINK(...)` would run as a formula for whoever opens
+    // this in Excel/Sheets. Prefixing with a quote neutralizes that
+    // without changing how the cell displays.
+    const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+    return `"${safe.replaceAll('"', '""')}"`;
+  };
+
+  return [header, ...rows]
+    .map((row) => row.map((cell) => escape(String(cell))).join(","))
+    .join("\n");
+}
