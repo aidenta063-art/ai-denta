@@ -568,5 +568,12 @@ model FreePdfLead {
 
   createdAt DateTime @default(now())
 
+  /// Set the first (and only) time the "pdflead" Meta Pixel event is
+  /// fired for this lead — the access page is reachable repeatedly
+  /// (refresh, reopening the link, back button), and without this gate
+  /// every one of those revisits would count as a separate lead in Ads
+  /// Manager.
+  pdfLeadEventFiredAt DateTime?
+
   @@index([createdAt])
 }

@@ -69,6 +69,20 @@ export async function getFreePdfLead(id: string) {
   return prisma.freePdfLead.findUnique({ where: { id } });
 }
 
+/** Marks the "pdflead" pixel event as fired for this lead, but only if
+ * it hasn't been already — the `WHERE pdfLeadEventFiredAt IS NULL`
+ * makes this atomic, so two near-simultaneous page loads (or the same
+ * visitor refreshing right as the first request lands) can't both win.
+ * Returns true only for the single caller that actually claimed it;
+ * the access page fires the pixel event only when this is true. */
+export async function claimFreePdfLeadEvent(id: string): Promise<boolean> {
+  const { count } = await prisma.freePdfLead.updateMany({
+    where: { id, pdfLeadEventFiredAt: null },
+    data: { pdfLeadEventFiredAt: new Date() },
+  });
+  return count === 1;
+}
+
 /** Admin listing, newest first — this is the "who came in through this
  * page" view, kept separate from Bookings/EbookOrders. */
 export async function listFreePdfLeads() {
