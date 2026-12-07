@@ -49,7 +49,7 @@ export default async function FreePdfAccessPage({
 
   return (
     <PurpleGlowSection className="flex items-center justify-center py-24 sm:py-28">
-      <TrackMetaEvent event="Lead" params={{ content_name: "free_pdf" }} />
+      <TrackMetaEvent event="pdflead" params={{ content_name: "free_pdf" }} custom />
       <BrandedCard title={t("title")} className="max-w-xl">
         <FreePdfAccessGate
           locale={locale}
