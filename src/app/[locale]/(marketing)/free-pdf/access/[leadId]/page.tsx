@@ -14,6 +14,7 @@ import {
 import { getFreePdfLead } from "@/services/free-pdf/free-pdf-lead.service";
 import { localized } from "@/lib/i18n-content";
 import { ConsultationKind } from "@/generated/prisma/enums";
+import { TrackMetaEvent } from "@/components/marketing/track-meta-event";
 
 export default async function FreePdfAccessPage({
   params,
@@ -48,6 +49,7 @@ export default async function FreePdfAccessPage({
 
   return (
     <PurpleGlowSection className="flex items-center justify-center py-24 sm:py-28">
+      <TrackMetaEvent event="Lead" params={{ content_name: "free_pdf" }} />
       <BrandedCard title={t("title")} className="max-w-xl">
         <FreePdfAccessGate
           locale={locale}
