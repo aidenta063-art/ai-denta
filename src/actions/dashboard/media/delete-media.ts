@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { deleteMedia } from "@/services/media/media.service";
 
@@ -10,7 +10,7 @@ export async function deleteMediaAction(
   locale: Locale,
   mediaId: string,
 ): Promise<void> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_MEDIA, locale);
 
   try {
     await deleteMedia(mediaId);

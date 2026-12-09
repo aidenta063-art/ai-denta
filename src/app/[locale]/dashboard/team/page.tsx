@@ -2,6 +2,8 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { listTeamMembers } from "@/services/team/team-member.service";
@@ -18,6 +20,7 @@ export default async function TeamPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.OUR_TEAM, locale);
 
   const [members, section, tEn, tAr] = await Promise.all([
     listTeamMembers(),

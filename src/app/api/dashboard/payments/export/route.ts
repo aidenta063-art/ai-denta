@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { Role } from "@/generated/prisma/enums";
+import { hasPermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import {
   paymentsToCsv,
   parsePaymentFilters,
@@ -9,9 +10,7 @@ import {
 export async function GET(request: Request) {
   const session = await auth();
 
-  const allowedRoles: Role[] = [Role.ADMIN, Role.STAFF];
-
-  if (!session?.user || !allowedRoles.includes(session.user.role)) {
+  if (!session?.user || !(await hasPermission(session, AdminPermission.PAYMENTS))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

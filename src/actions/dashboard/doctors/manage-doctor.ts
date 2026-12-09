@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   createDoctor,
@@ -51,7 +51,7 @@ export async function createDoctorAction(
   _prevState: DoctorActionState,
   formData: FormData,
 ): Promise<DoctorActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.OUR_DOCTORS, locale);
 
   const parsed = parseDoctorForm(formData);
   if (!parsed.success) {
@@ -69,7 +69,7 @@ export async function updateDoctorAction(
   _prevState: DoctorActionState,
   formData: FormData,
 ): Promise<DoctorActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.OUR_DOCTORS, locale);
 
   const parsed = parseDoctorForm(formData);
   if (!parsed.success) {
@@ -82,7 +82,7 @@ export async function updateDoctorAction(
 }
 
 export async function deleteDoctorAction(locale: Locale, doctorId: string) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.OUR_DOCTORS, locale);
   await deleteDoctor(doctorId);
   await revalidateDoctors(locale);
 }

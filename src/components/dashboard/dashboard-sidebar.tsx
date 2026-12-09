@@ -14,29 +14,52 @@ import {
   ClipboardCheck,
   UsersRound,
   Download,
+  ShieldCheck,
 } from "lucide-react";
 import Image from "next/image";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import type { AdminPermission } from "@/generated/prisma/enums";
 
+// `permission: null` means always reachable once past the dashboard's
+// own role gate (Overview is just a summary; Content is an index of
+// links, each filtered to what the user can actually open).
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Overview", Icon: LayoutDashboard },
-  { href: "/dashboard/appointments", label: "Appointments", Icon: CalendarDays },
-  { href: "/dashboard/meetings", label: "Meetings", Icon: ClipboardCheck },
-  { href: "/dashboard/reports", label: "Reports", Icon: BarChart3 },
-  { href: "/dashboard/users", label: "Users", Icon: Users },
-  { href: "/dashboard/payments", label: "Payments", Icon: CreditCard },
-  { href: "/dashboard/ebook-orders", label: "Ebook Orders", Icon: BookOpen },
-  { href: "/dashboard/free-pdf-leads", label: "Free Guide Leads", Icon: Download },
-  { href: "/dashboard/reviews", label: "Reviews", Icon: MessageSquareQuote },
-  { href: "/dashboard/doctors", label: "Our Doctors", Icon: Stethoscope },
-  { href: "/dashboard/team", label: "Our Team", Icon: UsersRound },
-  { href: "/dashboard/content", label: "Content", Icon: FileText },
-  { href: "/dashboard/settings", label: "Settings", Icon: Settings },
-] as const;
+  { href: "/dashboard", label: "Overview", Icon: LayoutDashboard, permission: null },
+  { href: "/dashboard/appointments", label: "Appointments", Icon: CalendarDays, permission: "APPOINTMENTS" },
+  { href: "/dashboard/meetings", label: "Meetings", Icon: ClipboardCheck, permission: "MEETINGS" },
+  { href: "/dashboard/reports", label: "Reports", Icon: BarChart3, permission: "REPORTS" },
+  { href: "/dashboard/users", label: "Users", Icon: Users, permission: "USERS" },
+  { href: "/dashboard/payments", label: "Payments", Icon: CreditCard, permission: "PAYMENTS" },
+  { href: "/dashboard/ebook-orders", label: "Ebook Orders", Icon: BookOpen, permission: "EBOOK_ORDERS" },
+  { href: "/dashboard/free-pdf-leads", label: "Free Guide Leads", Icon: Download, permission: "FREE_PDF_LEADS" },
+  { href: "/dashboard/reviews", label: "Reviews", Icon: MessageSquareQuote, permission: "REVIEWS" },
+  { href: "/dashboard/doctors", label: "Our Doctors", Icon: Stethoscope, permission: "OUR_DOCTORS" },
+  { href: "/dashboard/team", label: "Our Team", Icon: UsersRound, permission: "OUR_TEAM" },
+  { href: "/dashboard/content", label: "Content", Icon: FileText, permission: null },
+  { href: "/dashboard/settings", label: "Settings", Icon: Settings, permission: "SETTINGS" },
+] as const satisfies readonly {
+  href: string;
+  label: string;
+  Icon: typeof LayoutDashboard;
+  permission: AdminPermission | null;
+}[];
 
-export function DashboardSidebar({ locale }: { locale: Locale }) {
+export function DashboardSidebar({
+  locale,
+  permissions,
+  isAdmin,
+}: {
+  locale: Locale;
+  permissions: "all" | AdminPermission[];
+  isAdmin: boolean;
+}) {
   const pathname = usePathname();
+
+  const canSee = (permission: AdminPermission | null) =>
+    permission === null || permissions === "all" || permissions.includes(permission);
+
+  const visibleItems = NAV_ITEMS.filter((item) => canSee(item.permission));
 
   return (
     <aside className="dark hidden w-64 shrink-0 flex-col border-e border-sidebar-border bg-sidebar sm:flex print:hidden">
@@ -49,7 +72,7 @@ export function DashboardSidebar({ locale }: { locale: Locale }) {
         </Link>
       </div>
       <nav className="flex flex-col gap-1 p-3">
-        {NAV_ITEMS.map(({ href, label, Icon }) => {
+        {visibleItems.map(({ href, label, Icon }) => {
           const isActive =
             href === "/dashboard" ? pathname === href : pathname.startsWith(href);
 
@@ -69,6 +92,21 @@ export function DashboardSidebar({ locale }: { locale: Locale }) {
             </Link>
           );
         })}
+
+        {isAdmin && (
+          <Link
+            href="/dashboard/admin-access"
+            locale={locale}
+            className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+              pathname.startsWith("/dashboard/admin-access")
+                ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm shadow-black/20"
+                : "text-sidebar-foreground/65 hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            }`}
+          >
+            <ShieldCheck className="size-4" />
+            Other Admins
+          </Link>
+        )}
       </nav>
     </aside>
   );

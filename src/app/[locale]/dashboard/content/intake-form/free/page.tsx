@@ -1,8 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { requireRole } from "@/lib/authz";
-import { Role, ConsultationKind } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission, ConsultationKind } from "@/generated/prisma/enums";
 import { getIntakeFormSteps } from "@/services/content/intake-form.service";
 import { IntakeFormBuilder } from "@/components/dashboard/intake-form-builder";
 
@@ -13,7 +13,7 @@ export default async function FreeIntakeFormContentPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_INTAKE_FORM_FREE, locale);
 
   const steps = await getIntakeFormSteps(ConsultationKind.FREE);
 

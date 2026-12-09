@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { saveWorkingHoursForWeekday } from "@/services/booking/appointments.service";
 import { workingHoursRuleSchema } from "@/lib/validation/appointments.schema";
@@ -16,7 +16,7 @@ export async function saveWorkingHoursDayAction(
   _prevState: WorkingHoursActionState,
   formData: FormData,
 ): Promise<WorkingHoursActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.APPOINTMENTS, locale);
 
   const weekday = Number(formData.get("weekday"));
   const isDayOff = formData.get("dayOff") === "on";

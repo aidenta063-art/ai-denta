@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { listFreePdfLeads } from "@/services/free-pdf/free-pdf-lead.service";
 import { deleteFreePdfLeadAction } from "@/actions/dashboard/free-pdf-leads/delete-lead";
 import { Button } from "@/components/ui/button";
@@ -13,6 +15,7 @@ export default async function FreePdfLeadsPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.FREE_PDF_LEADS, locale);
 
   const leads = await listFreePdfLeads();
   const removeAction = deleteFreePdfLeadAction.bind(null, locale);

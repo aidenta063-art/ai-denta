@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { addCustomSlot } from "@/services/booking/appointments.service";
 import { addSlotSchema } from "@/lib/validation/add-slot.schema";
@@ -16,7 +16,7 @@ export async function addSlotAction(
   _prevState: AddSlotActionState,
   formData: FormData,
 ): Promise<AddSlotActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.APPOINTMENTS, locale);
 
   const parsed = addSlotSchema.safeParse({
     date: formData.get("date"),

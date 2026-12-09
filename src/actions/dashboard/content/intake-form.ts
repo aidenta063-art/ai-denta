@@ -1,8 +1,8 @@
 "use server";
 
 import { updateTag, revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role, ConsultationKind } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission, ConsultationKind } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { intakeFormConfigInputSchema } from "@/lib/validation/intake-form-config.schema";
 import {
@@ -19,7 +19,12 @@ export async function saveIntakeFormStepsAction(
   _prevState: IntakeFormBuilderState,
   formData: FormData,
 ): Promise<IntakeFormBuilderState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(
+    kind === ConsultationKind.FREE
+      ? AdminPermission.CONTENT_INTAKE_FORM_FREE
+      : AdminPermission.CONTENT_INTAKE_FORM_PAID,
+    locale,
+  );
 
   const raw = formData.get("stepsJson");
   if (typeof raw !== "string") return { error: true };

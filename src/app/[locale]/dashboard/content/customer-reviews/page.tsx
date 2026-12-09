@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { getReviewImages } from "@/services/content/cms.service";
@@ -17,6 +19,7 @@ export default async function CustomerReviewsContentPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.CONTENT_CUSTOMER_REVIEWS, locale);
 
   const images = await getReviewImages();
   const addAction = addReviewImageAction.bind(null, locale);

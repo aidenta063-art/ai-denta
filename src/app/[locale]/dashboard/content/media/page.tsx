@@ -2,6 +2,8 @@ import { hasLocale } from "next-intl";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { listMedia } from "@/services/media/media.service";
@@ -21,6 +23,7 @@ export default async function MediaLibraryPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.CONTENT_MEDIA, locale);
 
   const [media, homeVideoIds] = await Promise.all([
     listMedia(),

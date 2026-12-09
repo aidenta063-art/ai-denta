@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +53,7 @@ export default async function MeetingsPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.MEETINGS, locale);
 
   const filter = parseMeetingFilter((await searchParams).filter);
   const meetings = await listMeetings(filter);

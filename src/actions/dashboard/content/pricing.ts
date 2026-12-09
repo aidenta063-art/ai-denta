@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role, ConsultationKind } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission, ConsultationKind } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { updateConsultationTypePricing } from "@/services/content/cms.service";
 import { pricingFormSchema } from "@/lib/validation/cms.schema";
@@ -18,7 +18,7 @@ export async function savePricingAction(
   _prevState: PricingActionState,
   formData: FormData,
 ): Promise<PricingActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_PRICING, locale);
 
   const parsed = pricingFormSchema.safeParse({
     nameEn: formData.get("nameEn"),

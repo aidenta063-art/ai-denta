@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   saveDoctorTestimonialsContent,
@@ -20,7 +20,7 @@ export async function saveDoctorTestimonialsTextAction(
   _prevState: DoctorTestimonialsTextActionState,
   formData: FormData,
 ): Promise<DoctorTestimonialsTextActionState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_DOCTOR_TESTIMONIAL_VIDEO, locale);
 
   const parsed = doctorTestimonialsFormSchema.safeParse({
     eyebrowEn: formData.get("eyebrowEn"),

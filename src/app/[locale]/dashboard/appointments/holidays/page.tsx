@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { listHolidays } from "@/services/booking/appointments.service";
@@ -14,6 +16,7 @@ export default async function HolidaysPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.APPOINTMENTS, locale);
 
   const holidays = await listHolidays();
   const removeAction = deleteHolidayAction.bind(null, locale);

@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { saveHomeCtaContent, CMS_TAGS } from "@/services/content/cms.service";
 import { homeCtaFormSchema } from "@/lib/validation/cms.schema";
@@ -17,7 +17,7 @@ export async function saveHomeCtaAction(
   _prevState: HomeCtaActionState,
   formData: FormData,
 ): Promise<HomeCtaActionState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_HOME_CTA, locale);
 
   const parsed = homeCtaFormSchema.safeParse({
     titleEn: formData.get("titleEn"),

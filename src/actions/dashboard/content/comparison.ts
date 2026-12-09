@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   createComparisonRow,
@@ -30,7 +30,7 @@ export async function saveComparisonHeaderAction(
   _prevState: ComparisonHeaderActionState,
   formData: FormData,
 ): Promise<ComparisonHeaderActionState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_COMPARISON, locale);
 
   const parsed = comparisonHeaderFormSchema.safeParse({
     eyebrowEn: formData.get("eyebrowEn"),
@@ -86,7 +86,7 @@ export async function createComparisonRowAction(
   _prevState: ComparisonRowActionState,
   formData: FormData,
 ): Promise<ComparisonRowActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_COMPARISON, locale);
 
   const parsed = parseComparisonRowForm(formData);
   if (!parsed.success) {
@@ -104,7 +104,7 @@ export async function updateComparisonRowAction(
   _prevState: ComparisonRowActionState,
   formData: FormData,
 ): Promise<ComparisonRowActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_COMPARISON, locale);
 
   const parsed = parseComparisonRowForm(formData);
   if (!parsed.success) {
@@ -117,7 +117,7 @@ export async function updateComparisonRowAction(
 }
 
 export async function deleteComparisonRowAction(locale: Locale, rowId: string) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_COMPARISON, locale);
   await deleteComparisonRow(rowId);
   await revalidateHomepage(locale);
 }

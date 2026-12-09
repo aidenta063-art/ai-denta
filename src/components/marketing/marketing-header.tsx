@@ -9,7 +9,9 @@ import type { Locale } from "@/i18n/routing";
 export async function MarketingHeader({ locale }: { locale: Locale }) {
   const session = await auth();
   const isStaff =
-    session?.user.role === Role.ADMIN || session?.user.role === Role.STAFF;
+    session?.user.role === Role.ADMIN ||
+    session?.user.role === Role.STAFF ||
+    session?.user.role === Role.LIMITED_STAFF;
 
   return (
     <HeaderShell>

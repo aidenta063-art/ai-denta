@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   setFreePdfAccessVideo,
@@ -20,13 +20,13 @@ async function revalidateFreePdfAccess(locale: Locale) {
 }
 
 export async function setFreePdfAccessVideoAction(locale: Locale, mediaId: string) {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_FREE_PDF_ACCESS, locale);
   await setFreePdfAccessVideo(mediaId, session.user.id);
   await revalidateFreePdfAccess(locale);
 }
 
 export async function clearFreePdfAccessVideoAction(locale: Locale) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_FREE_PDF_ACCESS, locale);
   await clearFreePdfAccessVideo();
   await revalidateFreePdfAccess(locale);
 }
@@ -41,7 +41,7 @@ export async function saveFreePdfAccessDurationAction(
   _prevState: FreePdfAccessDurationActionState,
   formData: FormData,
 ): Promise<FreePdfAccessDurationActionState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_FREE_PDF_ACCESS, locale);
 
   const parsed = freePdfAccessFormSchema.safeParse({
     revealSeconds: formData.get("revealSeconds"),

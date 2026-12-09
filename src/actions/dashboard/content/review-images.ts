@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   addReviewImage,
@@ -18,13 +18,13 @@ async function revalidateReviewImages(locale: Locale) {
 }
 
 export async function addReviewImageAction(locale: Locale, mediaId: string) {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_CUSTOMER_REVIEWS, locale);
   await addReviewImage(mediaId, session.user.id);
   await revalidateReviewImages(locale);
 }
 
 export async function removeReviewImageAction(locale: Locale, mediaId: string) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_CUSTOMER_REVIEWS, locale);
   await removeReviewImage(mediaId);
   await revalidateReviewImages(locale);
 }

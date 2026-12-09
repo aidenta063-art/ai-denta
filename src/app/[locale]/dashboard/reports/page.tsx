@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Eye, Users, CalendarCheck, Wallet } from "lucide-react";
 import {
   getReportsSummary,
@@ -57,6 +59,7 @@ export default async function ReportsPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.REPORTS, locale);
 
   const sp = await searchParams;
   const range = resolveRange(sp.from, sp.to);

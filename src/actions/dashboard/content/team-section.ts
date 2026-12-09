@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { saveTeamSectionContent, CMS_TAGS } from "@/services/content/cms.service";
 import { teamSectionFormSchema } from "@/lib/validation/cms.schema";
@@ -17,7 +17,7 @@ export async function saveTeamSectionAction(
   _prevState: TeamSectionActionState,
   formData: FormData,
 ): Promise<TeamSectionActionState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.OUR_TEAM, locale);
 
   const parsed = teamSectionFormSchema.safeParse({
     titleEn: formData.get("titleEn"),

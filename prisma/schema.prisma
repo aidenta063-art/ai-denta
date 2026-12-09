@@ -15,7 +15,46 @@ datasource db {
 enum Role {
   ADMIN
   STAFF
+  /// Logs in like staff, but can only reach the specific dashboard
+  /// pages an ADMIN has granted via UserPermission — see AdminPermission.
+  LIMITED_STAFF
   CLIENT
+}
+
+/// One flag per distinct admin dashboard page/feature. A LIMITED_STAFF
+/// user can only reach the ones an ADMIN has granted them via
+/// UserPermission; ADMIN and STAFF bypass this entirely (unchanged,
+/// full access). Deliberately one-to-one with a page, not finer actions
+/// within a page (e.g. edit vs delete) — that's not what was asked for.
+enum AdminPermission {
+  APPOINTMENTS
+  MEETINGS
+  REPORTS
+  USERS
+  PAYMENTS
+  EBOOK_ORDERS
+  FREE_PDF_LEADS
+  REVIEWS
+  OUR_DOCTORS
+  OUR_TEAM
+  SETTINGS
+  CONTENT_HERO
+  CONTENT_PRICING
+  CONTENT_SERVICES
+  CONTENT_COMPARISON
+  CONTENT_CUSTOMER_REVIEWS
+  CONTENT_HOME_CTA
+  CONTENT_DOCTOR_TESTIMONIAL_VIDEO
+  CONTENT_WHY_US
+  CONTENT_BOOKING_PAID_THANKYOU
+  CONTENT_EBOOK_PRICING
+  CONTENT_MEDIA
+  CONTENT_FREE_BOOKING_INTRO
+  CONTENT_FREE_PDF
+  CONTENT_FREE_PDF_ACCESS
+  CONTENT_INTAKE_FORM_FREE
+  CONTENT_INTAKE_FORM_PAID
+  CONTENT_FAQ_CHAT
 }
 
 enum ConsultationKind {
@@ -121,6 +160,7 @@ model User {
   updatedIntakeFormConfig   IntakeFormConfig[]   @relation("IntakeFormConfigUpdatedBy")
   updatedFaqChatConfig      FaqChatConfig[]      @relation("FaqChatConfigUpdatedBy")
   freePdfLeads              FreePdfLead[]
+  permissions               UserPermission[]
 
   @@index([role])
 }
@@ -576,4 +616,18 @@ model FreePdfLead {
   pdfLeadEventFiredAt DateTime?
 
   @@index([createdAt])
+}
+
+/// One row per (LIMITED_STAFF user, dashboard page) they've been granted
+/// access to by an ADMIN — see AdminPermission and requirePermission().
+model UserPermission {
+  id     String          @id @default(cuid())
+  userId String
+  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission AdminPermission
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, permission])
+  @@index([userId])
 }

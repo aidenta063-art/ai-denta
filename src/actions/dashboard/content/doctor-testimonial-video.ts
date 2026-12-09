@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   setDoctorTestimonialVideo,
@@ -21,13 +21,13 @@ export async function setDoctorTestimonialVideoAction(
   locale: Locale,
   mediaId: string,
 ) {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_DOCTOR_TESTIMONIAL_VIDEO, locale);
   await setDoctorTestimonialVideo(mediaId, session.user.id);
   await revalidateHomepage(locale);
 }
 
 export async function clearDoctorTestimonialVideoAction(locale: Locale) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_DOCTOR_TESTIMONIAL_VIDEO, locale);
   await clearDoctorTestimonialVideo();
   await revalidateHomepage(locale);
 }

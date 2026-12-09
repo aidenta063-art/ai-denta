@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { saveMetaPixelId } from "@/services/content/integrations.service";
 
@@ -19,7 +19,7 @@ export async function saveIntegrationsAction(
   _prevState: SaveIntegrationsState,
   formData: FormData,
 ): Promise<SaveIntegrationsState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.SETTINGS, locale);
 
   const raw = String(formData.get("metaPixelId") ?? "").trim();
   if (raw && !PIXEL_ID_PATTERN.test(raw)) {

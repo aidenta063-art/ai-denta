@@ -2,6 +2,8 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { getHomeCtaContent } from "@/services/content/cms.service";
@@ -15,6 +17,7 @@ export default async function HomeCtaContentPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.CONTENT_HOME_CTA, locale);
 
   const [section, tEn, tAr] = await Promise.all([
     getHomeCtaContent(),

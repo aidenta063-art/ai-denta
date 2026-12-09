@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   updateEbookPricing,
@@ -20,7 +20,7 @@ export async function saveEbookPriceAction(
   _prevState: EbookPriceActionState,
   formData: FormData,
 ): Promise<EbookPriceActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_EBOOK_PRICING, locale);
 
   const parsed = ebookPriceFormSchema.safeParse({
     priceEgp: formData.get("priceEgp"),

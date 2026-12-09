@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   createTeamMember,
@@ -39,7 +39,7 @@ export async function createTeamMemberAction(
   _prevState: TeamMemberActionState,
   formData: FormData,
 ): Promise<TeamMemberActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.OUR_TEAM, locale);
 
   const parsed = parseTeamMemberForm(formData);
   if (!parsed.success) {
@@ -57,7 +57,7 @@ export async function updateTeamMemberAction(
   _prevState: TeamMemberActionState,
   formData: FormData,
 ): Promise<TeamMemberActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.OUR_TEAM, locale);
 
   const parsed = parseTeamMemberForm(formData);
   if (!parsed.success) {
@@ -70,7 +70,7 @@ export async function updateTeamMemberAction(
 }
 
 export async function deleteTeamMemberAction(locale: Locale, memberId: string) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.OUR_TEAM, locale);
   await deleteTeamMember(memberId);
   await revalidateTeamMembers(locale);
 }

@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Button } from "@/components/ui/button";
 import { listEbookOrders } from "@/services/ebook/ebook.service";
 import { markEbookOrderPaidAction } from "@/actions/dashboard/ebook/mark-order-paid";
@@ -15,6 +17,7 @@ export default async function EbookOrdersPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.EBOOK_ORDERS, locale);
 
   const orders = await listEbookOrders();
   const markPaid = markEbookOrderPaidAction.bind(null, locale);

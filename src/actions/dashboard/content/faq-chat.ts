@@ -1,8 +1,8 @@
 "use server";
 
 import { updateTag, revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { faqChatConfigInputSchema } from "@/lib/validation/faq-chat-config.schema";
 import {
@@ -17,7 +17,7 @@ export async function saveFaqQuestionsAction(
   _prevState: FaqChatBuilderState,
   formData: FormData,
 ): Promise<FaqChatBuilderState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_FAQ_CHAT, locale);
 
   const raw = formData.get("questionsJson");
   if (typeof raw !== "string") return { error: true };

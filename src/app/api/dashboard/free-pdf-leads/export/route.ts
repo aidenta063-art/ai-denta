@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { Role } from "@/generated/prisma/enums";
+import { hasPermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { freePdfLeadsToCsv } from "@/services/free-pdf/free-pdf-lead.service";
 
 export async function GET() {
   const session = await auth();
 
-  const allowedRoles: Role[] = [Role.ADMIN, Role.STAFF];
-
-  if (!session?.user || !allowedRoles.includes(session.user.role)) {
+  if (!session?.user || !(await hasPermission(session, AdminPermission.FREE_PDF_LEADS))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

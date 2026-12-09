@@ -1,8 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { getFaqQuestions } from "@/services/content/faq-chat.service";
 import { FaqChatBuilder } from "@/components/dashboard/faq-chat-builder";
 
@@ -13,7 +13,7 @@ export default async function FaqChatContentPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_FAQ_CHAT, locale);
 
   const questions = await getFaqQuestions();
 

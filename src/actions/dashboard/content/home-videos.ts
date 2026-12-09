@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   attachVideoToHomepage,
@@ -18,13 +18,13 @@ async function revalidateHomepage(locale: Locale) {
 }
 
 export async function attachVideoAction(locale: Locale, mediaId: string) {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_MEDIA, locale);
   await attachVideoToHomepage(mediaId, session.user.id);
   await revalidateHomepage(locale);
 }
 
 export async function detachVideoAction(locale: Locale, mediaId: string) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_MEDIA, locale);
   await detachVideoFromHomepage(mediaId);
   await revalidateHomepage(locale);
 }

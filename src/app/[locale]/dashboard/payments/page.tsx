@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Button } from "@/components/ui/button";
 import {
   listPaymentRequestRows,
@@ -25,6 +27,7 @@ export default async function PaymentsPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.PAYMENTS, locale);
 
   const filters = parsePaymentFilters(await searchParams);
   const [rows, paidSteps, freeSteps] = await Promise.all([

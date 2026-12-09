@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { saveWhyUsContent, CMS_TAGS } from "@/services/content/cms.service";
 import { whyUsFormSchema } from "@/lib/validation/cms.schema";
@@ -17,7 +17,7 @@ export async function saveWhyUsAction(
   _prevState: WhyUsActionState,
   formData: FormData,
 ): Promise<WhyUsActionState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_WHY_US, locale);
 
   const parsed = whyUsFormSchema.safeParse({
     eyebrowEn: formData.get("eyebrowEn"),

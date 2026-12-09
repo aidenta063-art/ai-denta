@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   approveReview,
@@ -19,7 +19,7 @@ function revalidateReviews(locale: Locale) {
 }
 
 export async function approveReviewAction(locale: Locale, reviewId: string) {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.REVIEWS, locale);
   await approveReview(reviewId, session.user.id);
   logger.info(
     { reviewId, approvedByUserId: session.user.id },
@@ -29,7 +29,7 @@ export async function approveReviewAction(locale: Locale, reviewId: string) {
 }
 
 export async function rejectReviewAction(locale: Locale, reviewId: string) {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.REVIEWS, locale);
   await rejectReview(reviewId, session.user.id);
   logger.info(
     { reviewId, rejectedByUserId: session.user.id },

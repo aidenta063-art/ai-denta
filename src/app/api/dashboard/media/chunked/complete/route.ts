@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { Role } from "@/generated/prisma/enums";
+import { hasAnyPermission } from "@/lib/authz";
 import { isSameOriginRequest } from "@/lib/security";
 import { recordMedia } from "@/services/media/media.service";
 import {
@@ -19,9 +19,8 @@ export async function POST(request: Request) {
   }
 
   const session = await auth();
-  const allowedRoles: Role[] = [Role.ADMIN, Role.STAFF];
 
-  if (!session?.user || !allowedRoles.includes(session.user.role)) {
+  if (!session?.user || !(await hasAnyPermission(session))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import {
   getMetaPixelId,
   getSocialLinks,
@@ -15,6 +17,7 @@ export default async function SettingsPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.SETTINGS, locale);
 
   const [pixelId, socialLinks] = await Promise.all([
     getMetaPixelId(),

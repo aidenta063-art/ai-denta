@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   createService,
@@ -38,7 +38,7 @@ export async function createServiceAction(
   _prevState: ServiceActionState,
   formData: FormData,
 ): Promise<ServiceActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_SERVICES, locale);
 
   const parsed = parseServiceForm(formData);
   if (!parsed.success) {
@@ -56,7 +56,7 @@ export async function updateServiceAction(
   _prevState: ServiceActionState,
   formData: FormData,
 ): Promise<ServiceActionState> {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_SERVICES, locale);
 
   const parsed = parseServiceForm(formData);
   if (!parsed.success) {
@@ -69,7 +69,7 @@ export async function updateServiceAction(
 }
 
 export async function deleteServiceAction(locale: Locale, serviceId: string) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_SERVICES, locale);
   await deleteService(serviceId);
   await revalidateHomepage(locale);
 }

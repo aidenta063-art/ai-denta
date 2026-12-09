@@ -43,7 +43,10 @@ export async function loginAction(
     where: { email: parsed.data.email },
     select: { role: true },
   });
-  const isStaff = user?.role === Role.ADMIN || user?.role === Role.STAFF;
+  const isStaff =
+    user?.role === Role.ADMIN ||
+    user?.role === Role.STAFF ||
+    user?.role === Role.LIMITED_STAFF;
   const redirectTo = isSafeRedirectPath(next)
     ? next
     : isStaff

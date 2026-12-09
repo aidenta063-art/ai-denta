@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import {
   setFreeBookingIntroVideo,
@@ -21,13 +21,13 @@ export async function setFreeBookingIntroVideoAction(
   locale: Locale,
   mediaId: string,
 ) {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.CONTENT_FREE_BOOKING_INTRO, locale);
   await setFreeBookingIntroVideo(mediaId, session.user.id);
   await revalidateFreeBookingPage(locale);
 }
 
 export async function clearFreeBookingIntroVideoAction(locale: Locale) {
-  await requireRole([Role.ADMIN, Role.STAFF], locale);
+  await requirePermission(AdminPermission.CONTENT_FREE_BOOKING_INTRO, locale);
   await clearFreeBookingIntroVideo();
   await revalidateFreeBookingPage(locale);
 }

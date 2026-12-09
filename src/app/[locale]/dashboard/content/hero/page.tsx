@@ -2,6 +2,8 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { getHeroContent, getHeroVideo } from "@/services/content/cms.service";
@@ -20,6 +22,7 @@ export default async function HeroContentPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.CONTENT_HERO, locale);
 
   const [section, heroVideo, tEn, tAr] = await Promise.all([
     getHeroContent(),

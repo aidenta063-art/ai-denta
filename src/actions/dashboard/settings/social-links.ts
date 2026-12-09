@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireRole } from "@/lib/authz";
-import { Role } from "@/generated/prisma/enums";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import type { Locale } from "@/i18n/routing";
 import { saveSocialLinks } from "@/services/content/integrations.service";
 
@@ -21,7 +21,7 @@ export async function saveSocialLinksAction(
   _prevState: SaveSocialLinksState,
   formData: FormData,
 ): Promise<SaveSocialLinksState> {
-  const session = await requireRole([Role.ADMIN, Role.STAFF], locale);
+  const session = await requirePermission(AdminPermission.SETTINGS, locale);
 
   const links = {
     facebookUrl: normalizeUrl(formData.get("facebookUrl")),

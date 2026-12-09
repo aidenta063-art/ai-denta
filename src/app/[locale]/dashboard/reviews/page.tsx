@@ -1,6 +1,8 @@
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { requirePermission } from "@/lib/authz";
+import { AdminPermission } from "@/generated/prisma/enums";
 import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/marketing/star-rating";
 import { listReviews } from "@/services/reviews/review.service";
@@ -19,6 +21,7 @@ export default async function ReviewsPage({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  await requirePermission(AdminPermission.REVIEWS, locale);
 
   const reviews = await listReviews();
   const approve = approveReviewAction.bind(null, locale);
