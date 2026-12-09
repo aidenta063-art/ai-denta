@@ -3,6 +3,8 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Users, CalendarCheck, CalendarClock, Wallet } from "lucide-react";
 import { routing } from "@/i18n/routing";
+import { auth } from "@/lib/auth";
+import { Role } from "@/generated/prisma/enums";
 import { getDashboardStats } from "@/services/dashboard/stats.service";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -16,6 +18,25 @@ export default async function DashboardPage({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+
+  // Overview is reachable by every dashboard role (including
+  // LIMITED_STAFF with zero permissions) via the layout gate, but its
+  // stats and recent-bookings table expose business/customer data
+  // (user counts, payment totals, guest names) that a limited account
+  // may not hold any permission for — so it gets a bare welcome
+  // instead of the real numbers.
+  const session = await auth();
+  if (session?.user.role === Role.LIMITED_STAFF) {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-lg font-semibold text-foreground">Overview</h1>
+        <p className="text-muted-foreground">
+          Welcome back. Use the sidebar to open the sections you have access
+          to.
+        </p>
+      </div>
+    );
+  }
 
   const stats = await getDashboardStats();
   const currencyFormatter = new Intl.NumberFormat("en-US", {
